@@ -3,12 +3,14 @@ import { Router } from '@angular/router';
 import {
   IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
   IonButton, IonSearchbar, IonList, IonItem, IonLabel, IonAvatar,
-  IonFooter, IonIcon,
+  IonFooter, IonIcon, ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { arrowBackOutline } from 'ionicons/icons';
+import { arrowBackOutline, qrCodeOutline } from 'ionicons/icons';
 import { DataService } from '../../core/services/data.service';
 import { HapticsService } from '../../core/services/haptics.service';
+import { QrScannerError, QrScannerService } from '../../core/services/qr-scanner.service';
+import { parsePaymentQr } from '../../core/utils/payment-qr';
 import { Contact } from '../../core/models/contact.model';
 import { CurrencyMxnPipe } from '../../shared/pipes/currency-mxn.pipe';
 
@@ -26,6 +28,8 @@ export class SendPage {
   data = inject(DataService);
   private router = inject(Router);
   private haptics = inject(HapticsService);
+  private scanner = inject(QrScannerService);
+  private toast = inject(ToastController);
 
   selectedContact = signal<Contact | null>(null);
   amount = signal<string>('0');
@@ -50,7 +54,7 @@ export class SendPage {
   ];
 
   constructor() {
-    addIcons({ arrowBackOutline });
+    addIcons({ arrowBackOutline, qrCodeOutline });
   }
 
   get amountNumber(): number {
@@ -77,8 +81,43 @@ export class SendPage {
     }
   }
 
+  /**
+   * Escanea un QR de cobro de Nimbo (`nimbo://pagar?clabe=…&monto=…`): elige al
+   * contacto por su CLABE y, si el QR trae monto, lo precarga.
+   */
+  async scanQr(): Promise<void> {
+    let text: string | null;
+    try {
+      text = await this.scanner.scan();
+    } catch (err) {
+      const message = err instanceof QrScannerError ? err.message : 'No pudimos abrir el lector de QR.';
+      await this.showToast(message);
+      return;
+    }
+    if (!text) return;
+
+    const qr = parsePaymentQr(text);
+    if (!qr) {
+      await this.showToast('Este QR no es un cobro de Nimbo.');
+      return;
+    }
+    const contact = this.data.contacts().find(c => c.clabe === qr.clabe);
+    if (!contact) {
+      await this.showToast('No encontramos a ese destinatario en tus contactos.');
+      return;
+    }
+    this.selectContact(contact);
+    this.amount.set(qr.amount !== null ? String(qr.amount) : '0');
+    void this.haptics.success();
+  }
+
   confirmSend(): void {
     void this.haptics.success();
     this.router.navigateByUrl('/send/done');
+  }
+
+  private async showToast(message: string): Promise<void> {
+    const toast = await this.toast.create({ message, duration: 2500, position: 'bottom' });
+    await toast.present();
   }
 }

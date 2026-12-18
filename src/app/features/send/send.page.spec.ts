@@ -1,16 +1,27 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ToastController } from '@ionic/angular/standalone';
 import { SendPage } from './send.page';
+import { QrScannerError, QrScannerService } from '../../core/services/qr-scanner.service';
 
 describe('SendPage', () => {
   let component: SendPage;
   let fixture: ComponentFixture<SendPage>;
+  let scanner: jasmine.SpyObj<QrScannerService>;
+  let toastCtrl: jasmine.SpyObj<ToastController>;
 
   beforeEach(async () => {
+    scanner = jasmine.createSpyObj<QrScannerService>('QrScannerService', ['scan']);
+    toastCtrl = jasmine.createSpyObj<ToastController>('ToastController', ['create']);
+    toastCtrl.create.and.resolveTo({ present: () => Promise.resolve() } as HTMLIonToastElement);
     await TestBed.configureTestingModule({
       imports: [SendPage],
-      providers: [provideRouter([])],
+      providers: [
+        provideRouter([]),
+        { provide: QrScannerService, useValue: scanner },
+        { provide: ToastController, useValue: toastCtrl },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SendPage);
@@ -90,6 +101,54 @@ describe('SendPage', () => {
     it('returns an empty list when nothing matches', () => {
       component.contactQuery.set('zzz');
       expect(component.filteredContacts().length).toBe(0);
+    });
+  });
+
+  describe('scanQr', () => {
+    const LUIS_CLABE = '012180012345678901';
+    const toastMessage = () => toastCtrl.create.calls.mostRecent().args[0]?.message;
+
+    it('selects the contact and preloads the amount from a payment QR', async () => {
+      scanner.scan.and.resolveTo(`nimbo://pagar?clabe=${LUIS_CLABE}&monto=250.50`);
+      await component.scanQr();
+      expect(component.selectedContact()?.name).toBe('Luis Ramírez');
+      expect(component.step()).toBe(2);
+      expect(component.amountNumber).toBe(250.5);
+    });
+
+    it('selects the contact with a zero amount when the QR has no amount', async () => {
+      component.amount.set('99');
+      scanner.scan.and.resolveTo(`nimbo://pagar?clabe=${LUIS_CLABE}`);
+      await component.scanQr();
+      expect(component.step()).toBe(2);
+      expect(component.amount()).toBe('0');
+    });
+
+    it('does nothing when the user cancels', async () => {
+      scanner.scan.and.resolveTo(null);
+      await component.scanQr();
+      expect(component.step()).toBe(1);
+      expect(toastCtrl.create).not.toHaveBeenCalled();
+    });
+
+    it('warns when the QR is not a Nimbo payment', async () => {
+      scanner.scan.and.resolveTo('https://example.com');
+      await component.scanQr();
+      expect(component.step()).toBe(1);
+      expect(toastMessage()).toBe('Este QR no es un cobro de Nimbo.');
+    });
+
+    it('warns when the CLABE is not one of your contacts', async () => {
+      scanner.scan.and.resolveTo('nimbo://pagar?clabe=999999999999999999');
+      await component.scanQr();
+      expect(component.step()).toBe(1);
+      expect(toastMessage()).toBe('No encontramos a ese destinatario en tus contactos.');
+    });
+
+    it('shows the scanner error message', async () => {
+      scanner.scan.and.rejectWith(new QrScannerError('Estamos preparando el lector de QR.'));
+      await component.scanQr();
+      expect(toastMessage()).toBe('Estamos preparando el lector de QR.');
     });
   });
 });

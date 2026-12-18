@@ -10,6 +10,13 @@
       }
     </ion-buttons>
     <ion-title>{{ step() === 1 ? 'Enviar dinero' : 'Enviar' }}</ion-title>
+    @if (step() === 1) {
+      <ion-buttons slot="end">
+        <ion-button (click)="scanQr()" aria-label="Escanear QR de cobro">
+          <ion-icon name="qr-code-outline" slot="icon-only" />
+        </ion-button>
+      </ion-buttons>
+    }
   </ion-toolbar>
 </ion-header>
 

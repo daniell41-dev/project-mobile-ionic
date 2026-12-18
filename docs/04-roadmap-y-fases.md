@@ -101,7 +101,7 @@ Sin teléfono Android físico ni Mac: todo se valida en el **emulador de Android
 | Paso | Contenido | Estado |
 |------|-----------|--------|
 | B1 | Bloqueo con huella al abrir la app (`AppLockService` + plugin propio integrado en el APK) | ✅ |
-| B2 | Lector de QR (nativo en Android + versión web para la PWA) | 🔜 |
+| B2 | Lector de QR (ML Kit nativo + versión web `getUserMedia`/`jsQR` para la PWA) | ✅ |
 | B3 | Notificaciones push con Firebase Cloud Messaging | 🔜 |
 | B4 | Deep links (`nimbo://…`) | 🔜 |
 | B5 | APK de release firmado en CI (R8) | 🔜 |
