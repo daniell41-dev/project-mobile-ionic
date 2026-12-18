@@ -93,6 +93,21 @@ Cada fase se ejecutó de forma aislada con su propio ciclo issue → PR → `dev
 
 ---
 
+## 🔜 Fase B — funciones nativas en Android (emulador + CI)
+
+Sin teléfono Android físico ni Mac: todo se valida en el **emulador de Android Studio**
+(Windows) y en la CI; la PWA se revisa en el iPhone.
+
+| Paso | Contenido | Estado |
+|------|-----------|--------|
+| B1 | Bloqueo con huella al abrir la app (`AppLockService` + plugin propio integrado en el APK) | ✅ |
+| B2 | Lector de QR (nativo en Android + versión web para la PWA) | 🔜 |
+| B3 | Notificaciones push con Firebase Cloud Messaging | 🔜 |
+| B4 | Deep links (`nimbo://…`) | 🔜 |
+| B5 | APK de release firmado en CI (R8) | 🔜 |
+
+---
+
 ## 📋 Cobertura de la vacante → fase
 
 | Requisito de la vacante | Fase que lo cubre | Estado |

@@ -10,6 +10,7 @@ import { routes } from './app/app.routes';
 import { AppComponent } from './app/app.component';
 import { authInterceptor } from './app/core/interceptors/auth.interceptor';
 import { AuthService } from './app/core/services/auth.service';
+import { AppLockService } from './app/core/services/app-lock.service';
 import { ThemeService } from './app/core/services/theme.service';
 import { environment } from './environments/environment';
 
@@ -34,12 +35,17 @@ enableMockBackend().then(() =>
       provideIonicAngular(),
       provideHttpClient(withInterceptors([authInterceptor])),
       provideRouter(routes, withPreloading(PreloadAllModules)),
-      // Restaura sesión y tema antes del primer render para que el guard y el
+      // Restaura sesión, bloqueo biométrico y tema antes del primer render para que el guard y el
       // tema reflejen el estado persistido desde el arranque.
       provideAppInitializer(() => {
         const auth = inject(AuthService);
         const theme = inject(ThemeService);
-        return Promise.all([auth.restoreSession(), theme.initialize()]);
+        const lock = inject(AppLockService);
+        // El bloqueo biométrico depende de la sesión restaurada.
+        return Promise.all([
+          auth.restoreSession().then(() => lock.init()),
+          theme.initialize(),
+        ]);
       }),
     ],
   })

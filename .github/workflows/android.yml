@@ -1,10 +1,21 @@
 name: Build Android (APK)
 
 # Build nativo Android sin Android Studio (cmdline-tools + Gradle en CI).
-# Manual: Actions → "Build Android (APK)" → Run workflow. Genera un APK debug
-# descargable como artifact.
+# Se ejecuta en PRs que tocan el código nativo/plugins, al hacer push a
+# develop/main o manualmente (Actions → "Build Android (APK)" → Run workflow).
+# Genera un APK debug descargable como artifact.
 on:
   workflow_dispatch:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - 'plugins/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'capacitor.config.ts'
+      - '.github/workflows/android.yml'
 
 jobs:
   android:
@@ -48,6 +59,9 @@ jobs:
 
       - name: Sync Capacitor
         run: npx cap sync android
+
+      - name: Verificar que el plugin propio quedó registrado
+        run: grep -q '"BiometricAuth"\|dev.daniell.biometricauth' android/app/src/main/assets/capacitor.plugins.json && cat android/app/src/main/assets/capacitor.plugins.json
 
       - name: Gradle assembleDebug
         run: cd android && chmod +x ./gradlew && ./gradlew assembleDebug

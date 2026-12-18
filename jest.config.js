@@ -1,5 +1,5 @@
 // Configuración de Jest (convive con Karma/Jasmine).
-// - Karma ejecuta los spec de src (suite principal, 94 tests).
+// - Karma ejecuta los spec de src (suite principal, 109 tests).
 // - Jest ejecuta los tests/jest (este runner), aislado por tsconfig.jest.json
 //   para evitar el choque de globals jasmine/jest.
 module.exports = {

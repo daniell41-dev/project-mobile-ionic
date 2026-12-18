@@ -39,6 +39,11 @@ export class BiometricService {
     return verified;
   }
 
+  /** Pide una verificación biométrica (p. ej. para desbloquear la app). */
+  async verify(reason: string): Promise<boolean> {
+    return (await this.callAuthenticate(reason)).verified;
+  }
+
   /** Desactiva el bloqueo biométrico. */
   async disable(): Promise<void> {
     this.enabled.set(false);

@@ -1,0 +1,21 @@
+<div class="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <div class="lock__icon">
+    <ion-icon name="lock-closed" aria-hidden="true"></ion-icon>
+  </div>
+  <h1 id="lock-title">Nimbo está bloqueada</h1>
+  <p class="lock__text">Usa tu huella para continuar.</p>
+
+  @if (failed()) {
+    <p class="lock__error" role="alert">No pudimos verificar tu huella. Inténtalo de nuevo.</p>
+  }
+
+  <div class="lock__actions">
+    <button type="button" class="btn" (click)="unlock()" [disabled]="verifying()">
+      <ion-icon name="finger-print" aria-hidden="true"></ion-icon>
+      Desbloquear con huella
+    </button>
+    <button type="button" class="btn ghost" (click)="usePassword()">
+      Entrar con contraseña
+    </button>
+  </div>
+</div>
