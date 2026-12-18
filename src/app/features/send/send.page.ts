@@ -1,5 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
   IonButton, IonSearchbar, IonList, IonItem, IonLabel, IonAvatar,
@@ -10,7 +10,7 @@ import { arrowBackOutline, qrCodeOutline } from 'ionicons/icons';
 import { DataService } from '../../core/services/data.service';
 import { HapticsService } from '../../core/services/haptics.service';
 import { QrScannerError, QrScannerService } from '../../core/services/qr-scanner.service';
-import { parsePaymentQr } from '../../core/utils/payment-qr';
+import { PAYMENT_QR_PREFIX, PaymentQr, parsePaymentQr } from '../../core/utils/payment-qr';
 import { Contact } from '../../core/models/contact.model';
 import { CurrencyMxnPipe } from '../../shared/pipes/currency-mxn.pipe';
 
@@ -24,9 +24,10 @@ import { CurrencyMxnPipe } from '../../shared/pipes/currency-mxn.pipe';
     IonFooter, IonIcon, CurrencyMxnPipe,
   ],
 })
-export class SendPage {
+export class SendPage implements OnInit {
   data = inject(DataService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private haptics = inject(HapticsService);
   private scanner = inject(QrScannerService);
   private toast = inject(ToastController);
@@ -55,6 +56,21 @@ export class SendPage {
 
   constructor() {
     addIcons({ arrowBackOutline, qrCodeOutline });
+  }
+
+  /**
+   * Cobro recibido por URL (`/send?clabe=…&monto=…`), p. ej. desde un deep link
+   * `nimbo://pagar?…`. Se valida igual que un QR.
+   */
+  ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const clabe = params.get('clabe');
+    if (!clabe) return;
+    const query = new URLSearchParams({ clabe });
+    const monto = params.get('monto');
+    if (monto) query.set('monto', monto);
+    const qr = parsePaymentQr(`${PAYMENT_QR_PREFIX}?${query.toString()}`);
+    if (qr) this.applyPayment(qr);
   }
 
   get amountNumber(): number {
@@ -101,14 +117,20 @@ export class SendPage {
       await this.showToast('Este QR no es un cobro de Nimbo.');
       return;
     }
-    const contact = this.data.contacts().find(c => c.clabe === qr.clabe);
-    if (!contact) {
+    if (!this.applyPayment(qr)) {
       await this.showToast('No encontramos a ese destinatario en tus contactos.');
       return;
     }
+    void this.haptics.success();
+  }
+
+  /** Elige al contacto del cobro y precarga el monto. False si no es un contacto. */
+  private applyPayment(qr: PaymentQr): boolean {
+    const contact = this.data.contacts().find(c => c.clabe === qr.clabe);
+    if (!contact) return false;
     this.selectContact(contact);
     this.amount.set(qr.amount !== null ? String(qr.amount) : '0');
-    void this.haptics.success();
+    return true;
   }
 
   confirmSend(): void {

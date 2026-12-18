@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 
 import { ToastController } from '@ionic/angular/standalone';
 import { SendPage } from './send.page';
@@ -150,5 +150,34 @@ describe('SendPage', () => {
       await component.scanQr();
       expect(toastMessage()).toBe('Estamos preparando el lector de QR.');
     });
+  });
+});
+
+describe('SendPage with a payment link', () => {
+  async function createWith(query: Record<string, string>): Promise<SendPage> {
+    await TestBed.configureTestingModule({
+      imports: [SendPage],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
+        { provide: QrScannerService, useValue: jasmine.createSpyObj('QrScannerService', ['scan']) },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(SendPage);
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  }
+
+  it('preselects the contact and amount from the URL', async () => {
+    const page = await createWith({ clabe: '002180012345678902', monto: '75.00' });
+    expect(page.selectedContact()?.name).toBe('María Torres');
+    expect(page.step()).toBe(2);
+    expect(page.amountNumber).toBe(75);
+  });
+
+  it('ignores an invalid payment in the URL', async () => {
+    const page = await createWith({ clabe: '123', monto: '75' });
+    expect(page.step()).toBe(1);
+    expect(page.selectedContact()).toBeNull();
   });
 });

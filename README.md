@@ -29,6 +29,19 @@ y precarga el monto.
 |:---:|:---:|
 | <img src="docs/qr/cobro-luis-250.png" width="160" alt="QR de cobro de Luis por 250 pesos"> | <img src="docs/qr/cobro-maria-sin-monto.png" width="160" alt="QR de cobro de María sin monto"> |
 
+### Deep links
+
+`nimbo://pagar?clabe=012180012345678901&monto=250` abre Nimbo directo en **Enviar** con el
+destinatario y el monto. También `nimbo://movimientos`, `nimbo://tarjetas`, etc. Para
+probarlo en el emulador de Android:
+
+```bash
+adb shell am start -W -a android.intent.action.VIEW \
+  -d "nimbo://pagar?clabe=012180012345678901&monto=250" dev.daniell.projectmobileionic
+```
+
+En la PWA, el equivalente es la URL `/send?clabe=…&monto=…`.
+
 ## Capturas
 
 | Login | Inicio | Análisis | Tarjetas (tema claro) |
@@ -44,10 +57,10 @@ y precarga el monto.
 | **APIs REST** | `HttpClient` + RxJS contra `apiBaseUrl`, con **MSW** interceptando en el navegador para que la demo funcione sin backend. |
 | **Autenticación** | `AuthService` con token persistido, `authInterceptor` (Bearer), `authGuard` en las rutas privadas y bloqueo con huella al abrir la app (`AppLockService`). |
 | **Almacenamiento seguro** | El token se guarda con `@aparajita/capacitor-secure-storage`: Keystore en Android y Keychain en iOS. |
-| **Integraciones nativas** | Lector de QR (ML Kit en Android/iOS y `getUserMedia` + `jsQR` en la web), Cámara, Haptics y StatusBar, con *fallback* en web. |
+| **Integraciones nativas** | Lector de QR (ML Kit en Android/iOS y `getUserMedia` + `jsQR` en la web), deep links `nimbo://`, Cámara, Haptics y StatusBar, con *fallback* en web. |
 | **Plugin Capacitor propio** | [`plugins/biometric-auth`](./plugins/biometric-auth): API TypeScript, implementación web y módulo Android en Kotlin (`BiometricPrompt`) integrado en el build. |
 | **UI y diseño** | Componentes `ion-*`, *design tokens* propios, tema claro/oscuro y gráficas con Chart.js. |
-| **Pruebas** | 126 pruebas unitarias con Jasmine + Karma y 8 con Jest. |
+| **Pruebas** | 137 pruebas unitarias con Jasmine + Karma y 8 con Jest. |
 | **CI/CD** | GitHub Actions: lint, build y pruebas en cada PR; deploy automático de la PWA a GitHub Pages; workflow manual para compilar el APK de Android. |
 | **Flujo de trabajo** | Git Flow (`feature → develop → main`), Conventional Commits, issues y PRs con revisión. |
 
@@ -126,6 +139,7 @@ src/app/
 ├── tabs/          # Navegación principal (ion-tabs)
 └── app.routes.ts
 plugins/biometric-auth/   # Plugin Capacitor propio (TS + web + Kotlin)
+android/                  # Proyecto nativo Android (manifest con deep links)
 src/mocks/                # Handlers de MSW
 src/theme/variables.scss  # Design tokens (--nimbo-*) y mapeo a --ion-*
 ```

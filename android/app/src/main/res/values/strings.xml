@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Nimbo</string>
+    <string name="title_activity_main">Nimbo</string>
+    <string name="package_name">dev.daniell.projectmobileionic</string>
+    <string name="custom_url_scheme">dev.daniell.projectmobileionic</string>
+</resources>
