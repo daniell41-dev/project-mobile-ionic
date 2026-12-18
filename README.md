@@ -1,108 +1,138 @@
-# project-mobile-ionic
+# Nimbo · app de banca personal (Ionic + Angular + Capacitor)
 
-Aplicación móvil híbrida construida con **Ionic 8 + Angular 20 (standalone) + Capacitor 8**.
+[![CI](https://github.com/daniell41-dev/project-mobile-ionic/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/daniell41-dev/project-mobile-ionic/actions/workflows/ci.yml)
+[![Deploy PWA](https://github.com/daniell41-dev/project-mobile-ionic/actions/workflows/pages.yml/badge.svg)](https://github.com/daniell41-dev/project-mobile-ionic/actions/workflows/pages.yml)
+![Ionic 8](https://img.shields.io/badge/Ionic-8-3880ff?logo=ionic&logoColor=white)
+![Angular 20](https://img.shields.io/badge/Angular-20-dd0031?logo=angular&logoColor=white)
+![Capacitor 8](https://img.shields.io/badge/Capacitor-8-119eff?logo=capacitor&logoColor=white)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-Proyecto de portafolio orientado a demostrar buenas prácticas de ingeniería de
-software en desarrollo móvil: arquitectura limpia y modular, principios SOLID,
-patrones de diseño, consumo de APIs REST, integraciones nativas y almacenamiento
-seguro.
+App móvil híbrida de banca personal construida con **Ionic 8, Angular 20 (standalone +
+Signals) y Capacitor 8**. Es un proyecto de portafolio: muestra arquitectura modular,
+consumo de APIs REST, integraciones nativas, almacenamiento seguro, pruebas y CI/CD.
+
+**▶ Demo en vivo (PWA):** <https://daniell41-dev.github.io/project-mobile-ionic/>
+Ábrela en el celular o en el navegador con la vista móvil. El login ya trae un usuario
+de demo (`demo@nimbo.mx` / `nimbo123`).
+
+> ⚠️ **Proyecto de demostración.** Todos los datos (saldos, tarjetas, movimientos,
+> usuarios) son ficticios. No se conecta a ningún banco real. La app **no está
+> publicada** en App Store ni Google Play.
+
+## Capturas
+
+| Login | Inicio | Análisis | Tarjetas (tema claro) |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/login-dark.png" width="200" alt="Pantalla de login"> | <img src="docs/screenshots/home-dark.png" width="200" alt="Pantalla de inicio con saldo y movimientos"> | <img src="docs/screenshots/stats-dark.png" width="200" alt="Análisis de gastos con gráficas"> | <img src="docs/screenshots/cards-light.png" width="200" alt="Tarjetas en tema claro"> |
+
+## Qué demuestra este proyecto
+
+| Área | Qué hay en el código |
+|------|----------------------|
+| **Angular moderno** | Componentes *standalone*, `inject()`, Signals, RxJS, lazy loading por ruta, formularios reactivos. |
+| **Arquitectura** | Capas `core/ shared/ features/ tabs/`. Patrón **Repository** con dos implementaciones intercambiables (**Strategy**: en memoria o HTTP) y un **Adapter** DTO → modelo. |
+| **APIs REST** | `HttpClient` + RxJS contra `apiBaseUrl`, con **MSW** interceptando en el navegador para que la demo funcione sin backend. |
+| **Autenticación** | `AuthService` con token persistido, `authInterceptor` (Bearer) y `authGuard` en las rutas privadas. |
+| **Almacenamiento seguro** | El token se guarda con `@aparajita/capacitor-secure-storage`: Keystore en Android y Keychain en iOS. |
+| **Integraciones nativas** | Servicios para Cámara, Haptics y StatusBar, con *fallback* en web. |
+| **Plugin Capacitor propio** | [`plugins/biometric-auth`](./plugins/biometric-auth): API TypeScript, implementación web y código Android en Kotlin (`BiometricPrompt`). |
+| **UI y diseño** | Componentes `ion-*`, *design tokens* propios, tema claro/oscuro y gráficas con Chart.js. |
+| **Pruebas** | 94 pruebas unitarias con Jasmine + Karma y 8 con Jest. |
+| **CI/CD** | GitHub Actions: lint, build y pruebas en cada PR; deploy automático de la PWA a GitHub Pages; workflow manual para compilar el APK de Android. |
+| **Flujo de trabajo** | Git Flow (`feature → develop → main`), Conventional Commits, issues y PRs con revisión. |
+
+### Estado honesto del proyecto
+
+- ✅ La app web/PWA funciona completa con datos ficticios.
+- 🟡 El plugin de biometría tiene la API, la versión web y el código Kotlin, pero
+  **todavía no se ha integrado ni probado** en un dispositivo Android.
+- 🟡 Android: el APK de depuración se genera por CI. Pendiente: APK firmado de release.
+- ⬜ iOS: no se ha compilado (no tengo Mac). Está planificado compilarlo en la nube con
+  un runner macOS de GitHub Actions.
 
 ## Stack
 
 | Capa | Tecnología |
 |------|------------|
-| UI / Framework | Ionic 8 (componentes UI) |
-| Frontend | Angular 20 con componentes *standalone* |
+| UI | Ionic 8 |
+| Framework | Angular 20 (standalone, Signals) |
 | Lenguaje | TypeScript 5.9 |
 | Runtime nativo | Capacitor 8 (Android / iOS) |
-| Testing | Jasmine + Karma |
-| Linting | ESLint + `@angular-eslint` |
-
-## Requisitos
-
-- Node.js 20+ (probado en Node 22)
-- npm 10+
-- Ionic CLI: `npm install -g @ionic/cli`
-- Para compilar nativo: Android Studio (Android) y/o Xcode (iOS)
+| Datos | HttpClient + RxJS, MSW (mocks en el navegador) |
+| Gráficas | Chart.js |
+| Pruebas | Jasmine + Karma, Jest (`jest-preset-angular`) |
+| Calidad | ESLint + `@angular-eslint` |
+| CI/CD | GitHub Actions, GitHub Pages |
 
 ## Puesta en marcha
 
+Requisitos: Node.js 20 o superior y **pnpm** (el lockfile es `pnpm-lock.yaml`; no uses
+npm ni yarn).
+
 ```bash
-# Instalar dependencias
-npm install
-
-# Servir en el navegador con recarga en caliente
-npm start            # o: ionic serve
-
-# Compilar la web (genera ./www)
-npm run build
+pnpm install     # instalar dependencias
+pnpm start       # servidor de desarrollo → http://localhost:8100
+pnpm build       # build de producción → ./www
 ```
 
-## Scripts disponibles
+Para probar en un celular conectado a la misma red Wi-Fi:
+
+```bash
+pnpm start --host 0.0.0.0   # luego abre http://<IP-de-tu-PC>:8100 en el celular
+```
+
+### Scripts
 
 | Script | Descripción |
 |--------|-------------|
-| `npm start` | Levanta el servidor de desarrollo (`ng serve`) |
-| `npm run build` | Compila la app web a `./www` |
-| `npm run watch` | Compila en modo desarrollo con *watch* |
-| `npm test` | Ejecuta los tests unitarios (Jasmine + Karma) |
-| `npm run test:ci` | Tests en modo headless, sin *watch* (CI) |
-| `npm run lint` | Analiza el código con ESLint |
+| `pnpm start` | Servidor de desarrollo (`ng serve`, puerto 8100) |
+| `pnpm build` | Compila la app web a `./www` |
+| `pnpm watch` | Build de desarrollo en modo *watch* |
+| `pnpm test` | Pruebas unitarias con Karma (abre Chrome) |
+| `pnpm test:ci` | Pruebas Karma en Chrome headless (CI) |
+| `pnpm test:jest` | Pruebas con Jest |
+| `pnpm lint` | ESLint |
 
-## Capacitor (compilación nativa)
+### Compilación nativa (Capacitor)
 
 ```bash
-# Añadir plataformas (requiere los SDK nativos instalados)
-npx cap add android
-npx cap add ios
-
-# Sincronizar la web compilada con los proyectos nativos
-npm run build && npx cap sync
-
-# Abrir el proyecto nativo en el IDE correspondiente
+pnpm build && npx cap sync
+npx cap add android      # requiere Android SDK
 npx cap open android
-npx cap open ios
 ```
 
-La configuración de Capacitor vive en [`capacitor.config.ts`](./capacitor.config.ts).
+iOS requiere macOS + Xcode. Ver [`docs/02-guia-deploy-y-ci.md`](./docs/02-guia-deploy-y-ci.md).
 
-## Estructura del proyecto
+## Estructura
 
 ```
-src/
-├── app/
-│   ├── core/                 # Singletons: services, guards, interceptors, models
-│   ├── shared/               # Reutilizable (pipes, componentes presentacionales)
-│   ├── features/             # Una carpeta por feature (páginas lazy)
-│   ├── tabs/                 # Shell de navegación (ion-tabs) + tabs.routes.ts
-│   ├── app.component.ts      # Componente raíz
-│   └── app.routes.ts         # Rutas de la aplicación
-├── theme/variables.scss      # Design tokens (--nimbo-*) y mapeo a --ion-*
-├── global.scss               # Estilos globales (fuentes, .btn, .iconbtn)
-└── main.ts                   # Bootstrap de la aplicación
+src/app/
+├── core/          # Singletons: servicios, repositorios, guards, interceptores, modelos
+├── shared/        # Reutilizable: pipes y componentes presentacionales
+├── features/      # Una carpeta por pantalla (páginas lazy)
+├── tabs/          # Navegación principal (ion-tabs)
+└── app.routes.ts
+plugins/biometric-auth/   # Plugin Capacitor propio (TS + web + Kotlin)
+src/mocks/                # Handlers de MSW
+src/theme/variables.scss  # Design tokens (--nimbo-*) y mapeo a --ion-*
 ```
 
-> La estructura por capas y las convenciones están en
-> `docs/03-arquitectura-y-buenas-practicas.md`; un recorrido detallado de qué hace cada parte
-> está en `docs/05-tutorial-proyecto-completo.md`.
-
-## Documentación / Reglas del proyecto
+## Documentación
 
 | Documento | Contenido |
 |-----------|-----------|
-| [`docs/01-flujo-git-github.md`](./docs/01-flujo-git-github.md) | Flujo Git/GitHub: ramas, commits, PRs, code review |
-| [`docs/02-guia-deploy-y-ci.md`](./docs/02-guia-deploy-y-ci.md) | Deploy (PWA / nativo Capacitor) y CI con GitHub Actions |
-| [`docs/03-arquitectura-y-buenas-practicas.md`](./docs/03-arquitectura-y-buenas-practicas.md) | Arquitectura, estructura, convenciones, SOLID / DRY / KISS |
-| [`docs/04-roadmap-y-fases.md`](./docs/04-roadmap-y-fases.md) | Roadmap de fases (regla) y cobertura del perfil profesional |
-| [`docs/05-tutorial-proyecto-completo.md`](./docs/05-tutorial-proyecto-completo.md) | Tutorial detallado del estado actual: qué hay y qué hace cada parte |
-| [`docs/06-guia-entrevista.md`](./docs/06-guia-entrevista.md) | Guía de entrevista y banco de preguntas de reclutador (postulación Mobile Ionic) |
-| [`docs/design/`](./docs/design/) | Handoff de diseño de **Nimbo** (pantallas, tokens, prototipo) |
-| [`CLAUDE.md`](./CLAUDE.md) | Guía operativa rápida (comandos, convenciones) |
+| [`docs/01-flujo-git-github.md`](./docs/01-flujo-git-github.md) | Flujo Git/GitHub: ramas, commits, PRs |
+| [`docs/02-guia-deploy-y-ci.md`](./docs/02-guia-deploy-y-ci.md) | Deploy (PWA / nativo) y CI con GitHub Actions |
+| [`docs/03-arquitectura-y-buenas-practicas.md`](./docs/03-arquitectura-y-buenas-practicas.md) | Arquitectura, convenciones, SOLID / DRY / KISS |
+| [`docs/04-roadmap-y-fases.md`](./docs/04-roadmap-y-fases.md) | Roadmap por fases |
+| [`docs/05-tutorial-proyecto-completo.md`](./docs/05-tutorial-proyecto-completo.md) | Recorrido detallado del código |
+| [`docs/design/`](./docs/design/) | Handoff de diseño (pantallas, tokens, prototipo) |
 
-> **Gestor de paquetes: pnpm** (no usar npm/yarn). El lockfile es `pnpm-lock.yaml`.
+## Autor
 
-## Notas
+**Carlos Valero** · Frontend / Full Stack Developer
+[LinkedIn](https://www.linkedin.com/in/daniel-valero41) · [GitHub](https://github.com/daniell41-dev)
 
-- Los tests unitarios requieren un navegador Chrome/Chromium para Karma. En
-  entornos sin navegador (CI/cloud) se debe proveer un Chrome headless y la
-  variable `CHROME_BIN`.
+## Licencia
+
+[MIT](./LICENSE)

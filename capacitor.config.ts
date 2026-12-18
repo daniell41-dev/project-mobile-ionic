@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'dev.daniell.projectmobileionic',
-  appName: 'Project Mobile Ionic',
+  appName: 'Nimbo',
   webDir: 'www',
 };
 
