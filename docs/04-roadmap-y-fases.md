@@ -8,7 +8,7 @@
 ## 🎯 Propósito
 
 Nimbo es un proyecto de portafolio orientado a demostrar el perfil de un **desarrollador
-Mobile Ionic senior**. El trabajo se organiza en **fases incrementales**; cada fase cierra
+Frontend / Mobile (Ionic + Angular + Capacitor)**. El trabajo se organiza en **fases incrementales**; cada fase cierra
 uno o más requisitos concretos del perfil profesional y se entrega de forma autónoma hasta
 `develop`.
 
@@ -39,6 +39,7 @@ actualizar `docs/05-tutorial-proyecto-completo.md` para reflejar el nuevo estado
 | **FASE 3** | Charts reales (Chart.js) en Análisis + segmento Semana/Mes/Año | ✅ en `develop` |
 | **Interacciones** | Auditoría y cierre de las interacciones del handoff (ocultar saldo, filtros, teclado, toggles, tema, buscar contactos…) | ✅ en `develop` |
 | **Tests** | 65 tests unitarios (Karma + Jasmine), todos en verde | ✅ en `develop` |
+| **Portafolio** | README con demo, capturas y estado honesto; licencia MIT; `appName` Nimbo | ✅ en `develop` |
 
 ---
 
@@ -130,5 +131,4 @@ Apple obliga a **Xcode (solo macOS)** para compilar/firmar iOS. Estrategia adopt
 - `docs/02-guia-deploy-y-ci.md` — deploy (PWA/nativo) y CI.
 - `docs/03-arquitectura-y-buenas-practicas.md` — arquitectura, SOLID, convenciones.
 - `docs/05-tutorial-proyecto-completo.md` — tutorial del estado actual (documento vivo).
-- `docs/06-guia-entrevista.md` — guía de entrevista y banco de preguntas de reclutador.
 - `docs/design/` — handoff de diseño de Nimbo.
