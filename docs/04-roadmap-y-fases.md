@@ -104,7 +104,7 @@ Sin teléfono Android físico ni Mac: todo se valida en el **emulador de Android
 | B2 | Lector de QR (ML Kit nativo + versión web `getUserMedia`/`jsQR` para la PWA) | ✅ |
 | B3 | Notificaciones push con Firebase Cloud Messaging | 🔜 |
 | B4 | Deep links (`nimbo://…`) + `android/` versionado | ✅ |
-| B5 | APK de release firmado en CI (R8) | 🔜 |
+| B5 | APK/AAB de release con R8 en CI; firma con keystore desde Secrets | 🟡 falta la keystore |
 
 ---
 
