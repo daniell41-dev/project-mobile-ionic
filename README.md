@@ -66,7 +66,7 @@ de demo (`demo@nimbo.mx` / `nimbo123`).
 
 ## Puesta en marcha
 
-Requisitos: Node.js 20 o superior y **pnpm** (el lockfile es `pnpm-lock.yaml`; no uses
+Requisitos: Node.js 22 o superior y **pnpm** (el lockfile es `pnpm-lock.yaml`; no uses
 npm ni yarn).
 
 ```bash
