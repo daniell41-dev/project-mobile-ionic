@@ -19,6 +19,16 @@ de demo (`demo@nimbo.mx` / `nimbo123`).
 > usuarios) son ficticios. No se conecta a ningún banco real. La app **no está
 > publicada** en App Store ni Google Play.
 
+### Prueba el lector de QR
+
+En la demo: **Inicio → Enviar → ícono de QR** (arriba a la derecha). Escanea uno de estos
+códigos de cobro con la cámara del celular, o súbelo como foto. La app elige al destinatario
+y precarga el monto.
+
+| Cobro de Luis Ramírez, $250.00 | Cobro de María Torres, sin monto |
+|:---:|:---:|
+| <img src="docs/qr/cobro-luis-250.png" width="160" alt="QR de cobro de Luis por 250 pesos"> | <img src="docs/qr/cobro-maria-sin-monto.png" width="160" alt="QR de cobro de María sin monto"> |
+
 ## Capturas
 
 | Login | Inicio | Análisis | Tarjetas (tema claro) |
@@ -34,10 +44,10 @@ de demo (`demo@nimbo.mx` / `nimbo123`).
 | **APIs REST** | `HttpClient` + RxJS contra `apiBaseUrl`, con **MSW** interceptando en el navegador para que la demo funcione sin backend. |
 | **Autenticación** | `AuthService` con token persistido, `authInterceptor` (Bearer), `authGuard` en las rutas privadas y bloqueo con huella al abrir la app (`AppLockService`). |
 | **Almacenamiento seguro** | El token se guarda con `@aparajita/capacitor-secure-storage`: Keystore en Android y Keychain en iOS. |
-| **Integraciones nativas** | Servicios para Cámara, Haptics y StatusBar, con *fallback* en web. |
+| **Integraciones nativas** | Lector de QR (ML Kit en Android/iOS y `getUserMedia` + `jsQR` en la web), Cámara, Haptics y StatusBar, con *fallback* en web. |
 | **Plugin Capacitor propio** | [`plugins/biometric-auth`](./plugins/biometric-auth): API TypeScript, implementación web y módulo Android en Kotlin (`BiometricPrompt`) integrado en el build. |
 | **UI y diseño** | Componentes `ion-*`, *design tokens* propios, tema claro/oscuro y gráficas con Chart.js. |
-| **Pruebas** | 109 pruebas unitarias con Jasmine + Karma y 8 con Jest. |
+| **Pruebas** | 126 pruebas unitarias con Jasmine + Karma y 8 con Jest. |
 | **CI/CD** | GitHub Actions: lint, build y pruebas en cada PR; deploy automático de la PWA a GitHub Pages; workflow manual para compilar el APK de Android. |
 | **Flujo de trabajo** | Git Flow (`feature → develop → main`), Conventional Commits, issues y PRs con revisión. |
 
@@ -62,6 +72,7 @@ de demo (`demo@nimbo.mx` / `nimbo123`).
 | Runtime nativo | Capacitor 8 (Android / iOS) |
 | Datos | HttpClient + RxJS, MSW (mocks en el navegador) |
 | Gráficas | Chart.js |
+| QR | `@capacitor-mlkit/barcode-scanning` (nativo), `jsQR` (web) |
 | Pruebas | Jasmine + Karma, Jest (`jest-preset-angular`) |
 | Calidad | ESLint + `@angular-eslint` |
 | CI/CD | GitHub Actions, GitHub Pages |

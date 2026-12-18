@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Escanear QR</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cancel()" aria-label="Cerrar">
+        <ion-icon slot="icon-only" name="close" />
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="scanner">
+  <div class="viewfinder" [class.ready]="cameraReady()">
+    <video #video playsinline muted autoplay aria-label="Vista de la cámara"></video>
+    <div class="frame" aria-hidden="true"></div>
+  </div>
+
+  <p class="hint">Apunta la cámara al código QR de cobro.</p>
+
+  @if (error(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <label class="btn ghost upload">
+    <ion-icon name="image-outline" aria-hidden="true" />
+    Subir foto del QR
+    <input type="file" accept="image/*" (change)="onFile($event)" />
+  </label>
+</ion-content>

@@ -177,6 +177,18 @@ El plugin se incluye en el proyecto Android como dependencia local
 
 ---
 
+### 3.4 Lector de QR de cobro (Fase B2)
+- **Formato:** `nimbo://pagar?clabe=<18 dígitos>&monto=<opcional>`; `core/utils/payment-qr.ts`
+  lo construye y valida (`buildPaymentQr` / `parsePaymentQr`).
+- **`QrScannerService`** (Strategy): en nativo usa `@capacitor-mlkit/barcode-scanning`
+  (`BarcodeScanner.scan`, en Android instala antes el módulo de Google si falta); en web abre
+  `QrScannerModalComponent` (`shared/components/qr-scanner-modal/`), que lee la cámara con
+  `getUserMedia` y decodifica con `jsQR` (cargado bajo demanda). También acepta una foto del QR.
+- **Enviar dinero:** el ícono de QR del paso 1 escanea, busca al contacto por CLABE y precarga
+  el monto. QR de ejemplo en `docs/qr/`.
+
+---
+
 ## 4. 🛡️ Guard e interceptor (`core/`)
 
 ### `authGuard` — `guards/auth.guard.ts`
