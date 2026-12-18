@@ -189,6 +189,19 @@ El plugin se incluye en el proyecto Android como dependencia local
 
 ---
 
+### 3.5 Deep links (Fase B4)
+- **Scheme `nimbo://`** declarado en `android/app/src/main/AndroidManifest.xml` (intent-filter
+  `VIEW` + `BROWSABLE`). `android/` se versiona desde esta fase.
+- **`core/utils/deep-link.ts`** (`deepLinkToRoute`) traduce el enlace a una ruta:
+  `nimbo://pagar?clabe=…&monto=…` → `/send?clabe=…&monto=…`, `nimbo://movimientos/<id>` →
+  `/transactions/<id>`, `nimbo://inicio|movimientos|tarjetas|analisis|perfil|notificaciones|enviar`.
+- **`DeepLinkService`** escucha `appUrlOpen` de `@capacitor/app` (y `getLaunchUrl()` en arranque
+  en frío) y navega dentro de `NgZone`. Solo en nativo.
+- **`SendPage`** lee `clabe`/`monto` de la URL y los valida con el mismo parser del QR, así que
+  `/send?clabe=…` también funciona como enlace en la PWA.
+
+---
+
 ## 4. 🛡️ Guard e interceptor (`core/`)
 
 ### `authGuard` — `guards/auth.guard.ts`

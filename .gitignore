@@ -25,8 +25,7 @@ log.txt
 /plugins/*
 !/plugins/biometric-auth/
 
-# Capacitor (plataformas nativas generadas con `npx cap add`)
-/android
+# Capacitor: android/ se versiona (manifest, deep links, firma); ios/ aún no (sin Mac)
 /ios
 
 # Environments locales con secretos

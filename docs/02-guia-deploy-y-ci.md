@@ -165,9 +165,11 @@ npx cap add android
 npx cap add ios
 ```
 
-> Las carpetas `android/` e `ios/` están en `.gitignore` por defecto en este flujo; se
-> regeneran con `cap add`. Si decides versionarlas (para personalización nativa), quítalas
-> del `.gitignore`.
+> **`android/` se versiona** desde la Fase B4: contiene personalización nativa
+> (deep links en `AndroidManifest.xml`, y luego firma y Firebase). Lo generado por
+> `cap sync` (web copiada, `capacitor.plugins.json`, …) y las claves (`*.jks`,
+> `google-services.json`) siguen ignorados por `android/.gitignore`.
+> `ios/` aún no se versiona (sin Mac).
 
 ### 4.2 Ciclo de trabajo (cada vez que cambias la web)
 
@@ -269,7 +271,7 @@ jobs:
 - [ ] `pnpm lint` OK
 - [ ] `pnpm build` OK (carpeta `www/`)
 - [ ] `pnpm test:ci` OK
-- [ ] `.gitignore` correcto (sin `www/`, `android/`, `ios/`, keystores)
+- [ ] `.gitignore` correcto (sin `www/`, `ios/`, keystores ni `google-services.json`)
 - [ ] Todo pusheado y CI en verde
 
 ### Demo web (portafolio)

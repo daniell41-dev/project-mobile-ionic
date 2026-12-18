@@ -11,6 +11,7 @@ import { AppComponent } from './app/app.component';
 import { authInterceptor } from './app/core/interceptors/auth.interceptor';
 import { AuthService } from './app/core/services/auth.service';
 import { AppLockService } from './app/core/services/app-lock.service';
+import { DeepLinkService } from './app/core/services/deep-link.service';
 import { ThemeService } from './app/core/services/theme.service';
 import { environment } from './environments/environment';
 
@@ -41,10 +42,12 @@ enableMockBackend().then(() =>
         const auth = inject(AuthService);
         const theme = inject(ThemeService);
         const lock = inject(AppLockService);
+        const deepLinks = inject(DeepLinkService);
         // El bloqueo biométrico depende de la sesión restaurada.
         return Promise.all([
           auth.restoreSession().then(() => lock.init()),
           theme.initialize(),
+          deepLinks.init(),
         ]);
       }),
     ],
