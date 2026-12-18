@@ -19,3 +19,14 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# --- Nimbo ---
+# Capacitor y sus plugins traen sus propias reglas (consumerProguardFiles).
+# El puente WebView ↔ nativo usa métodos @JavascriptInterface: no deben renombrarse.
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
+# Conserva números de línea en los stack traces (útil con Crashlytics).
+-keepattributes SourceFile, LineNumberTable
+-renamesourcefileattribute SourceFile

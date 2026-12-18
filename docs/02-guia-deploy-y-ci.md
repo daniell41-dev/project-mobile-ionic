@@ -211,6 +211,38 @@ cd android && ./gradlew assembleDebug      # APK en android/app/build/outputs/ap
 En CI está automatizado: workflow **`.github/workflows/android.yml`** (`workflow_dispatch`)
 hace setup de JDK + Android SDK, compila y sube el **APK** como artifact descargable.
 
+### Android release firmado (R8) en CI
+
+El job **release** del workflow *Build Android (APK)* compila `assembleRelease` y
+`bundleRelease` con **R8** (minify + shrinkResources) y sube APK + AAB como artifact.
+
+- **Sin keystore en Secrets:** sale `nimbo-release-unsigned` (sirve para validar que R8 no
+  rompe el build).
+- **Con keystore:** sale `nimbo-release-signed` y el job verifica la firma con `apksigner`.
+
+Crear la keystore **una sola vez** (Windows, PowerShell; `keytool` viene con Android Studio):
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v `
+  -keystore nimbo-release.jks -alias nimbo -keyalg RSA -keysize 2048 -validity 10000
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("nimbo-release.jks")) | Set-Clipboard
+```
+
+Luego, en GitHub → *Settings → Secrets and variables → Actions*, crea:
+
+| Secret | Valor |
+|--------|-------|
+| `ANDROID_KEYSTORE_BASE64` | lo que quedó en el portapapeles |
+| `ANDROID_KEYSTORE_PASSWORD` | la contraseña de la keystore |
+| `ANDROID_KEY_ALIAS` | `nimbo` |
+| `ANDROID_KEY_PASSWORD` | la contraseña de la clave |
+
+> ⚠️ Guarda `nimbo-release.jks` y sus contraseñas fuera del repo (por ejemplo, en un gestor
+> de contraseñas). Si se pierde, una app publicada no puede actualizarse con otra clave.
+
+En local, Gradle firma si existe `android/keystore.properties` (ignorado por git) con
+`storeFile`, `storePassword`, `keyAlias` y `keyPassword`.
+
 ### iOS sin Mac → build en la nube
 Compilar iOS exige **Xcode (solo macOS)**; sin Mac local, se usa CI en la nube que provee
 máquinas macOS para generar el `.ipa`:

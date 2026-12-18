@@ -61,7 +61,7 @@ En la PWA, el equivalente es la URL `/send?clabe=…&monto=…`.
 | **Plugin Capacitor propio** | [`plugins/biometric-auth`](./plugins/biometric-auth): API TypeScript, implementación web y módulo Android en Kotlin (`BiometricPrompt`) integrado en el build. |
 | **UI y diseño** | Componentes `ion-*`, *design tokens* propios, tema claro/oscuro y gráficas con Chart.js. |
 | **Pruebas** | 137 pruebas unitarias con Jasmine + Karma y 8 con Jest. |
-| **CI/CD** | GitHub Actions: lint, build y pruebas en cada PR; deploy automático de la PWA a GitHub Pages; workflow manual para compilar el APK de Android. |
+| **CI/CD** | GitHub Actions: lint, build y pruebas en cada PR; deploy automático de la PWA a GitHub Pages; build de Android (APK debug y release con R8) en cada cambio nativo. |
 | **Flujo de trabajo** | Git Flow (`feature → develop → main`), Conventional Commits, issues y PRs con revisión. |
 
 ### Estado honesto del proyecto
@@ -71,7 +71,8 @@ En la PWA, el equivalente es la URL `/send?clabe=…&monto=…`.
   abrirla si activas "Seguridad y biometría" en Perfil. Se prueba en el **emulador de
   Android** (no tengo un teléfono Android físico); ver
   [cómo probarlo](./plugins/biometric-auth/README.md#probarlo-en-el-emulador-de-android-sin-teléfono-físico).
-- 🟡 Android: el APK de depuración se genera por CI en cada cambio nativo. Pendiente: APK firmado de release.
+- 🟡 Android: CI genera el APK de depuración y el APK/AAB de release con R8 en cada cambio
+  nativo. La firma de release se activa al cargar la keystore en GitHub Secrets.
 - ⬜ iOS: no se ha compilado (no tengo Mac). Está planificado compilarlo en la nube con
   un runner macOS de GitHub Actions.
 
