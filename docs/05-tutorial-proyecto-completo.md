@@ -162,6 +162,17 @@ La app lo consume con un **path mapping** de TypeScript (`biometric-auth` →
 `plugins/biometric-auth/src/index.ts`) y lo envuelve en **`BiometricService`** (`core/services/`),
 que gestiona la preferencia "Seguridad y biometría" (persistida en `StorageService`) y exige una
 verificación correcta antes de activarla. La fila de Perfil es ahora un toggle.
+
+**Bloqueo al abrir la app (Fase B).** `AppLockService` (`core/services/app-lock.service.ts`)
+se inicializa en el arranque, después de restaurar la sesión. Si hay sesión, la preferencia
+está activada y el equipo tiene biometría, marca `locked()` y `AppComponent` muestra
+`LockScreenComponent` (`shared/components/lock-screen/`) encima de todo, que lanza el prompt
+de huella y ofrece "Entrar con contraseña" (cierra sesión → login). En nativo escucha
+`pause`/`resume` de `@capacitor/app` y re-bloquea tras 30 s en segundo plano. En web el
+plugin informa `available:false`, así que la demo PWA nunca se bloquea.
+
+El plugin se incluye en el proyecto Android como dependencia local
+(`"biometric-auth": "link:./plugins/biometric-auth"`) con su propio `android/build.gradle`.
 > Cómo construir/registrar un plugin Capacitor está documentado en `plugins/biometric-auth/README.md`.
 
 ---

@@ -32,21 +32,23 @@ de demo (`demo@nimbo.mx` / `nimbo123`).
 | **Angular moderno** | Componentes *standalone*, `inject()`, Signals, RxJS, lazy loading por ruta, formularios reactivos. |
 | **Arquitectura** | Capas `core/ shared/ features/ tabs/`. Patrón **Repository** con dos implementaciones intercambiables (**Strategy**: en memoria o HTTP) y un **Adapter** DTO → modelo. |
 | **APIs REST** | `HttpClient` + RxJS contra `apiBaseUrl`, con **MSW** interceptando en el navegador para que la demo funcione sin backend. |
-| **Autenticación** | `AuthService` con token persistido, `authInterceptor` (Bearer) y `authGuard` en las rutas privadas. |
+| **Autenticación** | `AuthService` con token persistido, `authInterceptor` (Bearer), `authGuard` en las rutas privadas y bloqueo con huella al abrir la app (`AppLockService`). |
 | **Almacenamiento seguro** | El token se guarda con `@aparajita/capacitor-secure-storage`: Keystore en Android y Keychain en iOS. |
 | **Integraciones nativas** | Servicios para Cámara, Haptics y StatusBar, con *fallback* en web. |
-| **Plugin Capacitor propio** | [`plugins/biometric-auth`](./plugins/biometric-auth): API TypeScript, implementación web y código Android en Kotlin (`BiometricPrompt`). |
+| **Plugin Capacitor propio** | [`plugins/biometric-auth`](./plugins/biometric-auth): API TypeScript, implementación web y módulo Android en Kotlin (`BiometricPrompt`) integrado en el build. |
 | **UI y diseño** | Componentes `ion-*`, *design tokens* propios, tema claro/oscuro y gráficas con Chart.js. |
-| **Pruebas** | 94 pruebas unitarias con Jasmine + Karma y 8 con Jest. |
+| **Pruebas** | 109 pruebas unitarias con Jasmine + Karma y 8 con Jest. |
 | **CI/CD** | GitHub Actions: lint, build y pruebas en cada PR; deploy automático de la PWA a GitHub Pages; workflow manual para compilar el APK de Android. |
 | **Flujo de trabajo** | Git Flow (`feature → develop → main`), Conventional Commits, issues y PRs con revisión. |
 
 ### Estado honesto del proyecto
 
 - ✅ La app web/PWA funciona completa con datos ficticios.
-- 🟡 El plugin de biometría tiene la API, la versión web y el código Kotlin, pero
-  **todavía no se ha integrado ni probado** en un dispositivo Android.
-- 🟡 Android: el APK de depuración se genera por CI. Pendiente: APK firmado de release.
+- 🟡 Biometría: el plugin propio (Kotlin) ya se compila dentro del APK y bloquea la app al
+  abrirla si activas "Seguridad y biometría" en Perfil. Se prueba en el **emulador de
+  Android** (no tengo un teléfono Android físico); ver
+  [cómo probarlo](./plugins/biometric-auth/README.md#probarlo-en-el-emulador-de-android-sin-teléfono-físico).
+- 🟡 Android: el APK de depuración se genera por CI en cada cambio nativo. Pendiente: APK firmado de release.
 - ⬜ iOS: no se ha compilado (no tengo Mac). Está planificado compilarlo en la nube con
   un runner macOS de GitHub Actions.
 

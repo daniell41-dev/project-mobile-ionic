@@ -62,6 +62,9 @@ importers:
       '@ionic/angular':
         specifier: ^8.0.0
         version: 8.8.9(181e5ec49b45cfda72b81ce3ac68211c)
+      biometric-auth:
+        specifier: link:./plugins/biometric-auth
+        version: link:plugins/biometric-auth
       chart.js:
         specifier: ^4.5.1
         version: 4.5.1
